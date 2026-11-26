@@ -1,0 +1,15 @@
+{
+    "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+    "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+    "files": {
+        "includes": ["**", "!drizzle", "!.claude"]
+    },
+    "formatter": { "enabled": true, "useEditorconfig": true, "lineWidth": 120 },
+    "linter": {
+        "enabled": true,
+        "rules": { "preset": "recommended" },
+        "domains": { "next": "recommended", "react": "recommended", "test": "recommended" }
+    },
+    "assist": { "actions": { "source": { "organizeImports": "on" } } },
+    "css": { "parser": { "tailwindDirectives": true } }
+}

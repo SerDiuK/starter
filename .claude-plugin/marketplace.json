@@ -1,0 +1,13 @@
+{
+    "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+    "name": "starter",
+    "owner": {
+        "name": "Thomas Goethals"
+    },
+    "plugins": [
+        {
+            "name": "starter",
+            "source": "./"
+        }
+    ]
+}

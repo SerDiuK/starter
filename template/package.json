@@ -1,0 +1,47 @@
+{
+    "name": "starter",
+    "version": "0.1.0",
+    "private": true,
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "dev": "next dev --hostname localhost",
+        "build": "next build",
+        "start": "next start",
+        "lint": "biome check && eslint",
+        "format": "biome check --write && eslint --fix",
+        "typecheck": "next typegen && tsc --noEmit",
+        "test": "vitest run --passWithNoTests",
+        "e2e": "playwright test",
+        "check": "pnpm typecheck && pnpm lint && pnpm test",
+        "db:generate": "drizzle-kit generate",
+        "db:migrate": "mkdir -p .data && drizzle-kit migrate",
+        "db:check": "drizzle-kit check",
+        "db:studio": "drizzle-kit studio"
+    },
+    "dependencies": {
+        "@libsql/client": "^0.18.0",
+        "cn": "^0.5.0",
+        "drizzle-orm": "0.45.4",
+        "next": "16.4.6",
+        "react": "19.3.0",
+        "react-dom": "19.3.0",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "2.5.15",
+        "@playwright/test": "1.63.0",
+        "@tailwindcss/turbopack": "^4",
+        "@types/node": "^22",
+        "@types/react": "^19",
+        "@types/react-dom": "^19",
+        "drizzle-kit": "0.31.11",
+        "eslint": "^9",
+        "eslint-config-next": "16.4.6",
+        "tailwindcss": "^4",
+        "typescript": "^5",
+        "vitest": "5.0.5"
+    },
+    "packageManager": "pnpm@10.5.2"
+}

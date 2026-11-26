@@ -1,0 +1,7 @@
+{
+    "name": "starter",
+    "description": "Sets up a Next.js app in a minute, trimmed to the spec: Biome, Vitest, Playwright, Drizzle on SQLite, flags and a CLAUDE.md agents can follow.",
+    "author": {
+        "name": "Thomas Goethals"
+    }
+}
