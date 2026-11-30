@@ -29,7 +29,7 @@
 - `src/db/`: the Drizzle client (`connect.ts`), the tables (`schema.ts`) and the tests' database (`test-db.ts`). Migrations live in `drizzle/`.
 <!-- end:db -->
 <!-- if:example -->
-- `items` is an example of the shape, end to end: the `items` table in `schema.ts`, `src/lib/items.ts` with the Zod schema the action and the function share, its test on the in-memory database, `e2e/items.spec.ts`, and `src/features/items/` with the server action, the form and the list. Delete all of it when the first real feature lands, then run `pnpm db:generate`.
+- `items` is an example of the shape, end to end: the `items` table in `schema.ts`, `src/lib/items.ts` with the Zod schema the action and the function share, its test on the in-memory database, `e2e/items.spec.ts`, and `src/features/items/` with the server action, the form and the list. Delete all of it when the first real feature lands, and run `pnpm db:generate` before adding new tables, or drizzle-kit stops to ask whether a table was renamed.
 <!-- end:example -->
 
 ## UI
