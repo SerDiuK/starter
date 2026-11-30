@@ -13,7 +13,8 @@ export default defineConfig({
     },
     projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
     webServer: {
-        command: `pnpm db:migrate && pnpm dev --port ${port}`,
+        command: `pnpm db:migrate && pnpm build && pnpm start --port ${port}`,
+        env: { DATABASE_URL: "file:.data/e2e.db" },
         url: `http://localhost:${port}`,
         reuseExistingServer: !process.env.CI,
     },

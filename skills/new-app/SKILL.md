@@ -1,6 +1,6 @@
 ---
 name: new-app
-description: Sets up a new Next.js app from Thomas's starter template, trimmed to a spec — database or not, flags and analytics, end-to-end tests — then installs, checks and commits it, and proposes a plan. Use when the user asks to scaffold, start or set up a new app or project, starts a take-home or live coding exercise from an empty folder, or runs /new-app. Not for adding to an existing codebase.
+description: Sets up a new Next.js app from Thomas's starter template, trimmed to a spec — database or not, flags and analytics, end-to-end tests — then installs and checks it, and proposes a plan. Use when the user asks to scaffold, start or set up a new app or project, starts a take-home or live coding exercise from an empty folder, or runs /new-app. Not for adding to an existing codebase.
 argument-hint: "[folder name] [spec or path to the spec]"
 ---
 
@@ -25,9 +25,9 @@ Ask only about what the spec leaves open, in one message with your default for e
 
 ## 2. Copy the template
 
-The template is the `template/` folder of this plugin: two levels up from this skill's base directory (`<base>/../../template`). If it isn't there, clone it: `git clone --depth 1 https://github.com/SerDiuK/starter "$TMPDIR/starter"` and use `$TMPDIR/starter/template`.
+The template is the `template/` folder of this plugin: two levels up from this skill's base directory (`<base>/../../template`). If it isn't there, clone it: `git clone --depth 1 https://github.com/SerDiuK/starter "${TMPDIR:-/tmp}/starter"` and use `${TMPDIR:-/tmp}/starter/template`.
 
-The target is the folder name from the arguments, or the current directory when it's empty apart from dotfiles like `.git`. Never copy over existing files: ask for another folder instead.
+The target is the folder name from the arguments, or the current directory when it holds nothing but `.git`. Never copy over existing files: ask for another folder instead.
 
 ```sh
 cp -R <template>/. <target>
@@ -37,23 +37,25 @@ node scripts/setup.mjs --name <folder name> [flags from step 1]
 
 `setup.mjs` deletes what was dropped, fixes `package.json`, CI and `CLAUDE.md`, and deletes itself.
 
-## 3. Install, check, commit
+## 3. Install and check
 
 ```sh
-git init -q            # unless the target already is a repo
+git init -q -b main    # unless the target already is a repo
 pnpm install
 pnpm db:migrate        # with a database
 pnpm check
-git add -A && git commit -qm "Set up from starter"
+git add -A
 ```
 
 If `pnpm check` fails, fix it before going on: the starter must start green.
 
+Don't commit: the first commit waits for the user's go. Before it, set this repo's `user.email` to the address the user commits personal work with; their instructions may name it, otherwise ask.
+
 ## 4. Fill in CLAUDE.md, then plan
 
-- Replace the comment under the title in `CLAUDE.md` with one or two sentences from the spec: what the app does and for whom. Add the spec's constraints and the answers to step 1's questions as bullets under it. Commit.
+- Replace the comment under the title in `CLAUDE.md` with one or two sentences from the spec: what the app does and for whom. Add the spec's constraints and the answers to step 1's questions as bullets under it, and stage it.
 - Then propose a plan: the spec split into small steps, each one testable on its own and each a commit, with the order and what each step's test checks. With the growth option, name the flag and the event for each user-facing change. Wait for a go before building.
 
 ## Reply
 
-Keep it short: the folder, what was kept and dropped (one line), `pnpm check` green, and the plan. Don't explain the template; `CLAUDE.md` does.
+Keep it short: the folder, what was kept and dropped (one line), `pnpm check` green, the setup staged and waiting for a go to commit, and the plan. Don't explain the template; `CLAUDE.md` does.

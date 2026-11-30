@@ -10,7 +10,7 @@
 - Biome formats and lints; ESLint adds Next's rules and the blank-line rule below
 - Vitest for unit and integration tests, colocated as `*.test.ts`
 <!-- if:e2e -->
-- Playwright for end-to-end tests in `e2e/`; the config starts the dev server on port 3100
+- Playwright for end-to-end tests in `e2e/`
 <!-- end:e2e -->
 <!-- if:db -->
 - Drizzle ORM (`casing: "snake_case"`) on SQLite through libSQL: `.data/dev.db` locally, `DATABASE_URL` to point elsewhere. Tests get an in-memory database with every migration applied from `freshDb()` in `src/db/test-db.ts`, so they touch no file.
@@ -29,13 +29,13 @@
 - `src/db/`: the Drizzle client (`connect.ts`), the tables (`schema.ts`) and the tests' database (`test-db.ts`). Migrations live in `drizzle/`.
 <!-- end:db -->
 <!-- if:example -->
-- `items` (`src/lib/items.ts`, `src/features/items/`, `e2e/items.spec.ts`) is an example of the shape, end to end: a table, a Zod schema the action and the function share, a server action, a test on the in-memory database and an e2e test. Delete it when the first real feature lands.
+- `items` is an example of the shape, end to end: the `items` table in `schema.ts`, `src/lib/items.ts` with the Zod schema the action and the function share, its test on the in-memory database, `e2e/items.spec.ts`, and `src/features/items/` with the server action, the form and the list. Delete all of it when the first real feature lands, then run `pnpm db:generate`.
 <!-- end:example -->
 
 ## UI
 
 - Dark Swiss theme in `src/app/globals.css`, with shadcn's token names (`--background`, `--primary`, `--muted-foreground`, `--accent` for hover, …). Components use the token classes, never raw colours or arbitrary values.
-- Square corners, no shadows. Every interactive element shows hover (`--accent`), pressed (`--input`), keyboard focus (the ring) and disabled (half opacity, no pointer events), with `transition-colors`.
+- Square corners, no shadows. Every interactive element shows hover, keyboard focus (the ring from `globals.css`) and disabled (half opacity, no pointer events), and every button a pressed state, with `transition-colors`. Outline and ghost buttons hover with `--accent` and press with `--input`.
 
 ## Commands
 
@@ -43,7 +43,7 @@
 - `pnpm check` runs typecheck, lint and tests: run it before every review and every commit.
 - `pnpm format` runs Biome, then ESLint's `padding-line-between-statements`: a blank line after declarations, around blocks and before `return`.
 <!-- if:e2e -->
-- `pnpm e2e` runs Playwright; it starts its own dev server.
+- `pnpm e2e` builds the app and runs Playwright against it on port 3100, with its own server, so it works while `pnpm dev` is up.
 <!-- end:e2e -->
 <!-- if:db -->
 - `pnpm db:generate` writes a SQL migration to `drizzle/` from `schema.ts`, `pnpm db:migrate` applies it to the local database, `pnpm db:check` validates the migration files, `pnpm db:studio` opens Drizzle Studio. Avoid `drizzle-kit push`: it hangs on an interactive prompt.

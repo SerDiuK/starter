@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* Swiss theme from Marktperspectief, dark only. Components use the token classes, never raw colours. */
 :root {
     color-scheme: dark;
 

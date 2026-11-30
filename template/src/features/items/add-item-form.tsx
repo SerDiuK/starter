@@ -11,12 +11,22 @@ export function AddItemForm() {
     return (
         <form action={action} className="flex flex-col gap-2">
             <div className="flex gap-2">
-                <Input name="title" aria-label="Title" placeholder="New item" className="flex-1" />
+                <Input
+                    name="title"
+                    aria-label="Title"
+                    placeholder="New item"
+                    defaultValue={state.title}
+                    className="flex-1"
+                />
                 <Button type="submit" variant="primary" disabled={pending}>
                     Add
                 </Button>
             </div>
-            {state.error && <p className="text-sm text-destructive">{state.error}</p>}
+            {state.error && (
+                <p role="alert" className="text-sm text-destructive">
+                    {state.error}
+                </p>
+            )}
         </form>
     );
 }

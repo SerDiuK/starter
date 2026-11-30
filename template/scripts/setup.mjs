@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Trims the starter to what a task needs, then deletes itself.
-// Usage: node scripts/setup.mjs --name my-app [--no-db] [--no-example] [--no-growth] [--no-e2e]
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+
+process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 
 const { values } = parseArgs({
     options: {
@@ -24,18 +25,19 @@ const remove = (...paths) => {
     for (const path of paths) rmSync(path, { recursive: true, force: true });
 };
 
-const edit = (path, change) => {
-    if (existsSync(path)) writeFileSync(path, change(readFileSync(path, "utf8")));
-};
+const edit = (path, change) => writeFileSync(path, change(readFileSync(path, "utf8")));
 
-const replace = (path, from, to = "") => edit(path, (text) => text.replace(from, to));
+const replace = (path, from, to = "") =>
+    edit(path, (text) => {
+        if (!text.includes(from)) throw new Error(`${path} no longer contains ${JSON.stringify(from)}`);
+
+        return text.replace(from, to);
+    });
 
 // Drops the `<!-- if:key -->…<!-- end:key -->` blocks of the options left out, and the markers of the rest.
 const keepBlocks = (path, kept) =>
     edit(path, (text) =>
-        text
-            .replace(/<!-- if:(\w+) -->\n?([\s\S]*?)<!-- end:\1 -->\n?/g, (_, key, body) => (kept[key] ? body : ""))
-            .replace(/\n{3,}/g, "\n\n"),
+        text.replace(/<!-- if:(\w+) -->\n?([\s\S]*?)<!-- end:\1 -->\n?/g, (_, key, body) => (kept[key] ? body : "")),
     );
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
@@ -97,30 +99,40 @@ if (!db) {
     remove("src/db", "drizzle", "drizzle.config.ts");
     dropPackages("@libsql/client", "drizzle-orm", "drizzle-kit");
     dropScripts((script) => script.startsWith("db:"));
-    replace("playwright.config.ts", "pnpm db:migrate && ", "");
+    replace("playwright.config.ts", "pnpm db:migrate && ");
+    replace("playwright.config.ts", '        env: { DATABASE_URL: "file:.data/e2e.db" },\n');
     replace(".github/workflows/ci.yml", "      - run: pnpm db:check\n");
 }
 
 if (!growth) {
     remove("src/lib/flags.ts", "src/lib/flags.test.ts", "src/lib/analytics.ts");
-    replace("src/features/items/actions.ts", 'import { track } from "@/lib/analytics";\n');
-    replace("src/features/items/actions.ts", '    track("item_added");\n');
+
+    if (example) {
+        replace("src/features/items/actions.ts", 'import { track } from "@/lib/analytics";\n');
+        replace("src/features/items/actions.ts", '    track("item_added");\n');
+    }
 }
 
 if (!e2e) {
     remove("e2e", "playwright.config.ts");
     dropPackages("@playwright/test");
     dropScripts((script) => script === "e2e");
-    replace(".github/workflows/ci.yml", / {6}- run: pnpm exec playwright install[\s\S]*$/);
+    replace(
+        ".github/workflows/ci.yml",
+        "      - run: pnpm exec playwright install --with-deps chromium\n      - run: pnpm e2e\n",
+        db ? "      - run: pnpm db:migrate\n      - run: pnpm build\n" : "      - run: pnpm build\n",
+    );
+    replace("CLAUDE.md", " `e2e/items.spec.ts`,");
 }
 
 writeFileSync("package.json", `${JSON.stringify(pkg, null, 4)}\n`);
 keepBlocks("CLAUDE.md", { db, example, growth, e2e });
 
-remove("scripts/setup.mjs");
-if (readdirSync("scripts").length === 0) remove("scripts");
+remove("scripts");
 
 console.log(
     `Set up ${pkg.name}: ${[db && "database", example && "example", growth && "flags", e2e && "e2e"].filter(Boolean).join(", ") || "bare"}.`,
 );
-console.log(db && !example ? "Next: pnpm install, add a table, pnpm db:generate." : "Next: pnpm install.");
+console.log(
+    `Next: ${["pnpm install", db && !example && "add a table, pnpm db:generate", db && "pnpm db:migrate"].filter(Boolean).join(", ")}.`,
+);

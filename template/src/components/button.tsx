@@ -14,7 +14,7 @@ const sizes = {
 
 type Look = { variant?: keyof typeof variants; size?: keyof typeof sizes };
 
-export function buttonClass({ variant = "outline", size = "default" }: Look = {}) {
+function buttonClass({ variant = "outline", size = "default" }: Look = {}) {
     return cn(
         "inline-flex shrink-0 items-center justify-center gap-2 text-sm font-semibold transition-colors select-none disabled:pointer-events-none disabled:opacity-50",
         variants[variant],

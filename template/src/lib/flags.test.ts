@@ -1,26 +1,42 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bucket, isEnabled, variant } from "./flags";
+import { isEnabled, variant } from "./flags";
 
-const users = Array.from({ length: 2000 }, (_, index) => `user-${index}`);
+const users = Array.from({ length: 200_000 }, (_, index) => `user-${index}`);
 
 describe("flags", () => {
     afterEach(() => vi.unstubAllEnvs());
 
-    it("keeps a user in the same bucket", () => {
-        expect(bucket("example", "user-1")).toBe(bucket("example", "user-1"));
+    it("keeps each user in the same variant across releases", () => {
+        expect(users.slice(0, 10).map((user) => variant("example", user, ["a", "b"]))).toEqual([
+            "a",
+            "b",
+            "b",
+            "b",
+            "b",
+            "a",
+            "b",
+            "b",
+            "b",
+            "b",
+        ]);
     });
 
-    it("lets FLAGS turn a flag on for everyone", () => {
-        expect(isEnabled("example", "user-1")).toBe(false);
+    it("keeps a 0% flag off until FLAGS turns it on for everyone", () => {
+        expect(users.some((user) => isEnabled("example", user))).toBe(false);
 
         vi.stubEnv("FLAGS", "other, example");
 
-        expect(isEnabled("example", "user-1")).toBe(true);
+        expect(users.every((user) => isEnabled("example", user))).toBe(true);
     });
 
-    it("splits users roughly evenly between variants", () => {
-        const control = users.filter((user) => variant("paywall", user, ["control", "annual-first"]) === "control");
+    it("splits users evenly between variants", () => {
+        const variants = ["control", "monthly-first", "annual-first"] as const;
+        const picks = users.map((user) => variant("paywall", user, variants));
 
-        expect(control.length / users.length).toBeCloseTo(0.5, 1);
+        for (const option of variants) {
+            const share = picks.filter((pick) => pick === option).length / users.length;
+
+            expect(Math.abs(share - 1 / 3)).toBeLessThan(0.003);
+        }
     });
 });

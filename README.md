@@ -1,6 +1,6 @@
 # starter
 
-A Next.js starter for take-homes and live coding exercises, and the Claude Code skill that sets it up. The skill reads the spec, asks only what the spec leaves open, trims the template to fit, then installs, checks and commits it, so the first minutes go into the plan rather than the tooling.
+A Next.js starter for take-homes and live coding exercises, and the Claude Code skill that sets it up. The skill reads the spec, asks only what the spec leaves open, trims the template to fit, then installs and checks it, so the first minutes go into the plan rather than the tooling.
 
 The setup comes from [Marktperspectief](https://github.com/SerDiuK/marktperspectief), cut down to what any app needs.
 
